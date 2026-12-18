@@ -1,0 +1,1542 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Tiếng Anh 6 - Global Success | Minh Trí</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #eef2ff 100%);
+      min-height: 100vh;
+    }
+    .tab-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+    .tab-scroll::-webkit-scrollbar-thumb {
+      background: #c7d2fe;
+      border-radius: 9999px;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .speaking-pulse {
+      animation: pulseRing 1.4s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    }
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast / Message Box (no alert()) -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-xl text-sm font-medium transition-all duration-300"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center text-xl shadow-md shrink-0">
+            🎓
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-indigo-950 leading-tight">
+              Ôn Tập Tiếng Anh 6 – Global Success
+            </h1>
+            <p class="text-xs text-slate-500 font-medium">
+              Học kì 1 • Dành riêng cho học sinh <span class="text-indigo-600 font-bold">Minh Trí</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3">
+          <!-- Total Score Badge -->
+          <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-100 rounded-xl px-3 py-1.5">
+            <span class="text-sm">⭐</span>
+            <div class="text-xs leading-tight">
+              <div class="text-slate-500 font-medium">Tổng điểm</div>
+              <div id="global-score" class="font-extrabold text-indigo-700">0 / 0</div>
+            </div>
+          </div>
+          <button onclick="resetAllProgress()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition cursor-pointer">
+            Làm lại tất cả
+          </button>
+        </div>
+      </div>
+
+      <!-- Global Progress Bar -->
+      <div class="mt-2.5">
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Browser Tip -->
+      <div class="mt-2 flex items-center gap-2 text-[11px] sm:text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">
+        <span>💡</span>
+        <span><strong>Mẹo nghe giọng đọc chuẩn:</strong> Nên mở bằng <strong>Chrome</strong> (Android/PC) hoặc <strong>Safari</strong> (iPhone/iPad), hạn chế mở trong trình duyệt Zalo để giọng đọc tiếng Anh phát mượt nhất.</span>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="tabs-nav" class="mt-3 flex gap-1.5 overflow-x-auto tab-scroll pb-1">
+        <!-- Tabs rendered by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-5">
+    <div id="tab-content" class="fade-in">
+      <!-- Active Tab content rendered by JS -->
+    </div>
+  </main>
+
+  <!-- Floating Voice Control Bar -->
+  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-xl bg-white/95 backdrop-blur-md border border-indigo-200 shadow-2xl rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-1.5 text-xs font-bold text-indigo-900">
+      <span id="voice-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+      <span id="voice-status-text" class="truncate max-w-[140px] sm:max-w-[200px]">Sẵn sàng đọc</span>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button id="btn-voice-pause" onclick="pauseOrResumeSpeech()" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition cursor-pointer" title="Tạm dừng / Tiếp tục">
+        ⏯️ Tạm dừng
+      </button>
+      <button onclick="stopSpeech()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition cursor-pointer" title="Dừng đọc">
+        ⏹️ Dừng
+      </button>
+      <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
+        <span class="text-[11px] font-semibold text-slate-500 px-1.5">🔊</span>
+        <button data-speed="0.8" onclick="setSpeechRate(0.8)" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">0.8x</button>
+        <button data-speed="1" onclick="setSpeechRate(1)" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">1x</button>
+        <button data-speed="1.2" onclick="setSpeechRate(1.2)" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer">1.2x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. DATA DEFINITIONS (Exact content from worksheet)
+     *************************************************************************/
+    const TABS = [
+      { id: 'tab1', short: 'I. Nghe', title: 'I. Listening' },
+      { id: 'tab2', short: 'II. Phát âm & NP', title: 'II. Pronunciation, Stress, Vocab & Grammar' },
+      { id: 'tab3', short: 'III. Điền từ', title: 'III. Cloze Reading' },
+      { id: 'tab4', short: 'IV. Đọc hiểu', title: 'IV. Reading Comprehension' },
+      { id: 'tab5', short: 'V. Dạng từ & Thì', title: 'V. Word Form & Verb Tenses' },
+      { id: 'tab6', short: 'VI. Từ điển', title: 'VI. Dictionary Skills' },
+      { id: 'tab7', short: 'VII. Viết lại câu', title: 'VII. Sentence Transformation' },
+    ];
+
+    const LISTENING_DATA = [
+      {
+        id: 'u2',
+        title: 'Unit 2: Listen and Read',
+        speakers: { Mi: { pitch: 1.25, rateOffset: 0 }, Nick: { pitch: 0.85, rateOffset: -0.05 } },
+        lines: [
+          { speaker: 'Mi', text: 'Wow! Your room looks so big, Nick.' },
+          { speaker: 'Nick', text: "It's Elena's room. She's my sister." },
+          { speaker: 'Mi', text: 'I see. Is there a TV behind you?' },
+          { speaker: 'Nick', text: 'Yes, there is. Where do you live, Mi?' },
+          { speaker: 'Mi', text: 'I live in a town house. And you?' },
+          { speaker: 'Nick', text: 'I live in a country house. Who do you live with?' },
+          { speaker: 'Mi', text: "My parents and younger brother. We're moving to a flat next month!" },
+          { speaker: 'Nick', text: 'Are you?' },
+          { speaker: 'Mi', text: 'Yes. My aunt lives near there, and I can play with my cousin.' },
+          { speaker: 'Nick', text: 'Are there many rooms in your new flat?' },
+          { speaker: 'Mi', text: "Yes, there are. There's a living room, three bedrooms, a kitchen and two bathrooms." },
+        ],
+        questions: [
+          {
+            id: 'l_u2_1',
+            q: '1. Whose room is Nick in?',
+            options: ["His brother's room.", "His sister's room.", "His cousin's room.", "His parents' room."],
+            answer: 1,
+            explain: "Nick nói: \"It's Elena's room. She's my sister.\""
+          },
+          {
+            id: 'l_u2_2',
+            q: '2. What kind of house does Nick live in?',
+            options: ['A town house.', 'A flat.', 'A country house.', 'A villa.'],
+            answer: 2,
+            explain: 'Nick nói: "I live in a country house."'
+          },
+          {
+            id: 'l_u2_3',
+            q: '3. Who does Mi live with?',
+            options: ['Her parents and younger brother.', 'Her parents and older sister.', 'Her aunt and cousin.', 'Her grandparents and younger brother.'],
+            answer: 0,
+            explain: 'Mi nói: "My parents and younger brother."'
+          },
+          {
+            id: 'l_u2_4',
+            q: "4. How many bedrooms are there in Mi's new flat?",
+            options: ['One.', 'Two.', 'Four.', 'Three.'],
+            answer: 3,
+            explain: "Mi nói: \"There's a living room, three bedrooms, a kitchen and two bathrooms.\""
+          },
+        ]
+      },
+      {
+        id: 'u4',
+        title: 'Unit 4: Skills 2',
+        speakers: { Khang: { pitch: 0.85, rateOffset: -0.05 }, Vy: { pitch: 1.25, rateOffset: 0 } },
+        lines: [
+          { speaker: 'Khang', text: 'Where do you live, Vy?' },
+          { speaker: 'Vy', text: 'I live in the suburbs of Ho Chi Minh City.' },
+          { speaker: 'Khang', text: 'What do you like about it?' },
+          { speaker: 'Vy', text: "There are many things I like about it. There's a big market near my house. There are also many shops, restaurants and art galleries here. The streets are wide. The people here are helpful and friendly." },
+          { speaker: 'Khang', text: 'What do you dislike about it?' },
+          { speaker: 'Vy', text: "The schools are too far away. There are also some factories near here, so the air isn't very clean and the streets are noisy and crowded." },
+        ],
+        questions: [
+          {
+            id: 'l_u4_1',
+            q: '1. Where does Vy live?',
+            options: ['In the centre of Ho Chi Minh City.', 'In the countryside.', 'In the suburbs of Ho Chi Minh City.', 'In a small town.'],
+            answer: 2,
+            explain: 'Vy nói: "I live in the suburbs of Ho Chi Minh City."'
+          },
+          {
+            id: 'l_u4_2',
+            q: "2. What is there near Vy's house?",
+            options: ['A big market.', 'A large park.', 'A cinema.', 'A supermarket.'],
+            answer: 0,
+            explain: "Vy nói: \"There's a big market near my house.\""
+          },
+          {
+            id: 'l_u4_3',
+            q: "3. What are the people in Vy's neighbourhood like?",
+            options: ['Quiet and shy.', 'Funny and active.', 'Unfriendly and noisy.', 'Helpful and friendly.'],
+            answer: 3,
+            explain: 'Vy nói: "The people here are helpful and friendly."'
+          },
+          {
+            id: 'l_u4_4',
+            q: "4. Why isn't the air in Vy's neighbourhood very clean?",
+            options: ['Because there are many shops.', 'Because there are some factories nearby.', 'Because the schools are too far away.', 'Because the streets are wide.'],
+            answer: 1,
+            explain: 'Vy nói: "There are also some factories near here, so the air isn\'t very clean..."'
+          },
+        ]
+      }
+    ];
+
+    const PRONUNCIATION_DATA = [
+      {
+        id: 'p_a', label: 'a.',
+        words: [
+          { text: 'books', display: 'book<u>s</u>', ipa: '/s/' },
+          { text: 'rooms', display: 'room<u>s</u>', ipa: '/z/' },
+          { text: 'desks', display: 'desk<u>s</u>', ipa: '/s/' },
+          { text: 'maps', display: 'map<u>s</u>', ipa: '/s/' },
+        ],
+        answer: 1,
+        explain: 'rooms có đuôi -s phát âm là /z/, các từ còn lại phát âm là /s/.'
+      },
+      {
+        id: 'p_b', label: 'b.',
+        words: [
+          { text: 'kitchens', display: 'kitchen<u>s</u>', ipa: '/z/' },
+          { text: 'brothers', display: 'brother<u>s</u>', ipa: '/z/' },
+          { text: 'bedrooms', display: 'bedroom<u>s</u>', ipa: '/z/' },
+          { text: 'parents', display: 'parent<u>s</u>', ipa: '/s/' },
+        ],
+        answer: 3,
+        explain: 'parents có đuôi -s phát âm là /s/, các từ còn lại phát âm là /z/.'
+      },
+      {
+        id: 'p_c', label: 'c.',
+        words: [
+          { text: 'trees', display: 'tree<u>s</u>', ipa: '/z/' },
+          { text: 'buses', display: 'bus<u>es</u>', ipa: '/ɪz/' },
+          { text: 'tables', display: 'table<u>s</u>', ipa: '/z/' },
+          { text: 'pictures', display: 'picture<u>s</u>', ipa: '/z/' },
+        ],
+        answer: 1,
+        explain: 'buses có đuôi -es phát âm là /ɪz/, các từ còn lại phát âm là /z/.'
+      },
+      {
+        id: 'p_d', label: 'd.',
+        words: [
+          { text: 'peaceful', display: 'p<u>ea</u>ceful', ipa: '/iː/' },
+          { text: 'beach', display: 'b<u>ea</u>ch', ipa: '/iː/' },
+          { text: 'picnic', display: 'p<u>i</u>cnic', ipa: '/ɪ/' },
+          { text: 'clean', display: 'cl<u>ea</u>n', ipa: '/iː/' },
+        ],
+        answer: 2,
+        explain: 'picnic có âm /ɪ/ (i ngắn), các từ còn lại có âm /iː/ (i dài).'
+      },
+      {
+        id: 'p_e', label: 'e.',
+        words: [
+          { text: 'sink', display: 's<u>i</u>nk', ipa: '/ɪ/' },
+          { text: 'beach', display: 'b<u>ea</u>ch', ipa: '/iː/' },
+          { text: 'clean', display: 'cl<u>ea</u>n', ipa: '/iː/' },
+          { text: 'cheap', display: 'ch<u>ea</u>p', ipa: '/iː/' },
+        ],
+        answer: 0,
+        explain: 'sink có âm /ɪ/ (i ngắn), các từ còn lại có âm /iː/ (i dài).'
+      }
+    ];
+
+    const STRESS_DATA = [
+      {
+        id: 's_a', label: 'a.',
+        words: [
+          { text: 'island', display: 'island', ipa: 'nhấn âm 1' },
+          { text: 'mountain', display: 'mountain', ipa: 'nhấn âm 1' },
+          { text: 'river', display: 'river', ipa: 'nhấn âm 1' },
+          { text: 'hotel', display: 'hotel', ipa: 'nhấn âm 2' },
+        ],
+        answer: 3,
+        explain: 'hotel nhấn trọng âm thứ 2, các từ còn lại nhấn trọng âm thứ 1.'
+      },
+      {
+        id: 's_b', label: 'b.',
+        words: [
+          { text: 'market', display: 'market', ipa: 'nhấn âm 1' },
+          { text: 'behind', display: 'behind', ipa: 'nhấn âm 2' },
+          { text: 'village', display: 'village', ipa: 'nhấn âm 1' },
+          { text: 'temple', display: 'temple', ipa: 'nhấn âm 1' },
+        ],
+        answer: 1,
+        explain: 'behind nhấn trọng âm thứ 2, các từ còn lại nhấn trọng âm thứ 1.'
+      }
+    ];
+
+    const GRAMMAR_MCQ = [
+      { id: 'g3', q: '3. Lan: Where is the pharmacy? / Mai: It is next ____ the bakery.', options: ['from', 'with', 'to', 'of'], answer: 2, explain: 'Cụm giới từ: next to (bên cạnh).' },
+      { id: 'g4', q: '4. Nam: Where is your school? / Hoa: The library is on one side of my school, and the kindergarten is on the other. My school is ____ them.', options: ['between', 'behind', 'opposite', 'in front of'], answer: 0, explain: 'between: ở giữa hai vật/địa điểm.' },
+      { id: 'g5', q: '5. Tom: Where is the clock? / Linda: It is hanging ____ the wall.', options: ['under', 'between', 'in', 'on'], answer: 3, explain: 'on the wall: treo trên tường.' },
+      { id: 'g6', q: '6. Lan: How ____ water do you drink every day? / Mai: About two litres.', options: ['some', 'any', 'much', 'many'], answer: 2, explain: 'water là danh từ không đếm được → dùng How much.' },
+      { id: 'g7', q: '7. Nam: Are there any apples in the fridge? / Hoa: Yes, there are ____ apples.', options: ['much', 'a few', 'any', 'a little'], answer: 1, explain: 'apples là danh từ đếm được số nhiều → dùng a few (một vài).' },
+      { id: 'g8', q: '8. Hoa: How much water is in your bottle? / Mai: Only ____. I need some more.', options: ['a little', 'many', 'several', 'a few'], answer: 0, explain: 'water không đếm được → dùng a little (một ít).' },
+      { id: 'g9', q: '9. Ben: What should I take to the forest? / Lan: A ____ can help you find the right direction, even without a map.', options: ['torch', 'backpack', 'compass', 'tent'], answer: 2, explain: 'compass: cái la bàn (giúp tìm phương hướng).' },
+      { id: 'g10', q: '10. Ben: What is your new school like? / Lan: It is very ____, with the latest technology, new computers and smart boards.', options: ['old-fashioned', 'traditional', 'ancient', 'modern'], answer: 3, explain: 'modern: hiện đại.' },
+      { id: 'g11', q: '11. Tom: What do you think of the film? / Linda: It is very ____. Nothing interesting happens in it, and I don\'t want to watch it again.', options: ['boring', 'exciting', 'enjoyable', 'interesting'], answer: 0, explain: 'boring: nhàm chán.' },
+      { id: 'g12', q: '12. Nam: Is your sister shy? / Mai: No, she is very ____. She feels comfortable speaking in front of other people.', options: ['lazy', 'nervous', 'confident', 'shy'], answer: 2, explain: 'confident: tự tin.' },
+      { id: 'g13', q: '13. Guide: You ____ drop litter here. It is against the rules. / Tom: OK. I\'ll use the bin.', options: ['can', 'must', 'should', "mustn't"], answer: 3, explain: "mustn't: không được phép (cấm)." },
+      { id: 'g14', q: '14. Mum: You ____ clean your room before Tet. It is your duty. / Mai: OK. I\'ll do it now.', options: ['must', "mustn't", "can't", "needn't"], answer: 0, explain: 'must: phải (bổn phận/nhiệm vụ).' },
+      { id: 'g15', q: '15. Guide: You ____ pick flowers in the national park. It is not allowed. / Tom: OK. I won\'t do that.', options: ['can', 'must', "mustn't", 'should'], answer: 2, explain: "mustn't: không được phép." },
+      { id: 'g16', q: '16. Ben: What does she look like? / Lan: ____', options: ['She is kind and friendly to everyone.', 'She enjoys playing sports after school.', 'She often helps her mother at home.', 'She is tall and has long black hair.'], answer: 3, explain: '"What does she look like?" hỏi về ngoại hình.' },
+      { id: 'g17', q: "17. Nam: Let's play badminton after school. / Mai: ____ I love playing badminton.", options: ["You're welcome.", 'Great idea!', "I'm sorry, I can't.", 'Nice to meet you.'], answer: 1, explain: 'Đồng ý với lời rủ rê: Great idea!' },
+      { id: 'g18', q: "18. Nam: Let's visit the art gallery this Sunday. / Mai: ____ I'd love to go there with you.", options: ["That's a great idea!", "Sorry, I'm busy that day.", 'No, thanks.', "You're welcome."], answer: 0, explain: "Đồng ý với lời rủ rê: That's a great idea!" },
+    ];
+
+    const CLOZE_DATA = [
+      {
+        id: 'c1',
+        title: '1. MY NEIGHBOURHOOD (Ho Chi Minh City)',
+        fullText: 'I live in a busy neighbourhood in Ho Chi Minh City. There are many things I like about my neighbourhood. It\'s a great place for shopping and entertainment because it has modern shopping centres, cinemas and amusement parks. There are also many shops, restaurants, cafés and supermarkets near my house. Life here is more exciting and convenient than in smaller towns. The local people are friendly, and the food is delicious. However, there are two things I dislike about my neighbourhood. There are too many cars and motorbikes on the roads, and the streets are often noisy and crowded during rush hour.',
+        segments: [
+          'I live in a busy neighbourhood ',
+          { id: 'c1_1', num: 1, options: ['on', 'in', 'at', 'between'], answer: 1 },
+          ' Ho Chi Minh City. There are many things I like about my neighbourhood. It\'s a great place for ',
+          { id: 'c1_2', num: 2, options: ['fishing', 'camping', 'shopping', 'farming'], answer: 2 },
+          ' and entertainment because it has modern shopping centres, cinemas and amusement parks. There are also many shops, restaurants, cafés ',
+          { id: 'c1_3', num: 3, options: ['and', 'but', 'because', 'so'], answer: 0 },
+          ' supermarkets near my house. Life here is more ',
+          { id: 'c1_4', num: 4, options: ['boring', 'empty', 'lonely', 'exciting'], answer: 3 },
+          ' and convenient than in smaller towns. The ',
+          { id: 'c1_5', num: 5, options: ['buildings', 'local people', 'streets', 'shops'], answer: 1 },
+          ' are friendly, and the food is delicious. However, there are two things I dislike about my neighbourhood. There are too many ',
+          { id: 'c1_6', num: 6, options: ['trees and flowers', 'lakes and rivers', 'cars and motorbikes', 'shops and cafés'], answer: 2 },
+          ' on the roads, and the streets are often noisy and crowded during rush hour.'
+        ]
+      },
+      {
+        id: 'c2',
+        title: '2. MY NEIGHBOURHOOD (Suburbs of Ha Noi)',
+        fullText: 'I live in a quiet neighbourhood in the suburbs of Ha Noi. There are many things I like about my neighbourhood. It\'s a great place for outdoor activities because it has many parks, lakes and green spaces. There are also some shops, markets, cafés and restaurants near my house. Life here is quieter and more peaceful than in the city centre. The streets are clean, the air is fresh, and the local people are friendly and helpful. However, there are two things I dislike about my neighbourhood. There are not many shopping centres or cinemas, and the city centre is quite far from my house.',
+        segments: [
+          'I live in a quiet neighbourhood ',
+          { id: 'c2_1', num: 1, options: ['at', 'on', 'under', 'in'], answer: 3 },
+          ' the suburbs of Ha Noi. There are many things I like about my neighbourhood. It\'s a great place for ',
+          { id: 'c2_2', num: 2, options: ['outdoor activities', 'online shopping', 'computer games', 'indoor activities'], answer: 0 },
+          ' because it has many parks, lakes and green spaces. There are also some shops, markets, cafés ',
+          { id: 'c2_3', num: 3, options: ['because', 'but', 'and', 'so'], answer: 2 },
+          ' restaurants near my house. Life here is quieter and more ',
+          { id: 'c2_4', num: 4, options: ['crowded', 'peaceful', 'noisy', 'polluted'], answer: 1 },
+          ' than in the city centre. The streets are clean, the air is fresh, and the ',
+          { id: 'c2_5', num: 5, options: ['local people', 'green spaces', 'buildings', 'markets'], answer: 0 },
+          ' are friendly and helpful. However, there are two things I dislike about my neighbourhood. There are not many shopping centres or cinemas, and the city centre is quite ',
+          { id: 'c2_6', num: 6, options: ['near', 'close', 'next', 'far'], answer: 3 },
+          ' from my house.'
+        ]
+      }
+    ];
+
+    const READING_EMAIL = {
+      to: 'My parents',
+      subject: 'My first day at the summer camp',
+      body: `Hi Mum and Dad, I'm having a great time at the summer camp. Our teacher, Miss Brown, asked us to write emails in English. It's very interesting! I have three new friends: Lucy, Minh, and Lan. Lucy has long blonde hair and blue eyes. She's friendly and creative. She likes drawing pictures. Minh is tall and strong. He's sporty and plays football very well. Lan has short black hair. She's kind and helpful. She helped me with my English homework today. We're having a lot of fun. Lucy is drawing a picture. Minh is playing football, and Lan is reading a book. I must go now. Please write soon. Love, Mai`,
+      tf: [
+        { id: 'r_tf1', q: '1. Mai is having a great time at the summer camp.', answer: true, explain: 'Đoạn văn viết: "I\'m having a great time at the summer camp."' },
+        { id: 'r_tf2', q: '2. Lucy has long blonde hair and blue eyes.', answer: true, explain: 'Đoạn văn viết: "Lucy has long blonde hair and blue eyes."' },
+        { id: 'r_tf3', q: '3. Minh is playing basketball now.', answer: false, explain: 'Sai vì Minh đang chơi bóng đá ("Minh is playing football").' },
+        { id: 'r_tf4', q: '4. Lan is kind and helpful.', answer: true, explain: 'Đoạn văn viết: "She\'s kind and helpful."' },
+      ],
+      mcq: [
+        {
+          id: 'r_mcq5',
+          q: '5. What is the main idea of the email?',
+          options: ["Mai's family and her school.", "Mai's new friends and activities at the summer camp.", "Mai's favourite sports and hobbies.", "Mai's English teacher and homework."],
+          answer: 1,
+          explain: 'Email kể về những người bạn mới (Lucy, Minh, Lan) và các hoạt động ở trại hè.'
+        },
+        {
+          id: 'r_mcq6',
+          q: '6. Which of the following is NOT mentioned in the email?',
+          options: ["Lucy's appearance.", "Minh's appearance.", "Lan's personality.", "Mai's favourite food."],
+          answer: 3,
+          explain: 'Món ăn yêu thích của Mai không hề được nhắc đến trong email.'
+        }
+      ]
+    };
+
+    const WORD_FORM_DATA = [
+      { id: 'wf1', prefix: 'My new classmates are very ', suffix: '.', hintWord: 'friend', answer: 'friendly', tip: 'Sau "are very" cần tính từ (adj).' },
+      { id: 'wf2', prefix: 'There are many ', suffix: ' at the museum today.', hintWord: 'visit', answer: 'visitors', tip: 'Sau "many" cần danh từ số nhiều.' },
+      { id: 'wf3', prefix: 'My sister sings ', suffix: '.', hintWord: 'beauty', answer: 'beautifully', tip: 'Bổ nghĩa cho động từ "sings" cần trạng từ (adv).' },
+      { id: 'wf4', prefix: 'The streets in my neighbourhood are very ', suffix: '.', hintWord: 'noise', answer: 'noisy', tip: 'Sau "are very" cần tính từ (adj).' },
+      { id: 'wf5', prefix: 'There is a big ', suffix: ' between the two pictures.', hintWord: 'different', answer: 'difference', tip: 'Sau "a big" cần danh từ số ít.' },
+      { id: 'wf6', prefix: 'Ha Long Bay is a ', suffix: ' wonder of Viet Nam.', hintWord: 'nature', answer: 'natural', tip: 'Trước danh từ "wonder" cần tính từ.' },
+      { id: 'wf7', prefix: 'The children are playing ', suffix: ' in the garden.', hintWord: 'noise', answer: 'noisily', tip: 'Bổ nghĩa cho động từ "playing" cần trạng từ.' },
+      { id: 'wf8', prefix: 'We are very ', suffix: ' about our school trip.', hintWord: 'excite', answer: 'excited', tip: 'Cảm xúc của người (We) dùng tính từ đuôi -ed.' },
+      { id: 'wf9', prefix: 'Viet Nam has many natural ', suffix: '.', hintWord: 'wonder', answer: 'wonders', tip: 'Sau "many natural" cần danh từ số nhiều.' },
+      { id: 'wf10', prefix: 'It is ', suffix: ' to swim in this river.', hintWord: 'danger', answer: 'dangerous', tip: 'Cấu trúc "It is + adj + to V".' },
+      { id: 'wf11', prefix: 'My mother has a ', suffix: ' garden behind our house.', hintWord: 'beauty', answer: 'beautiful', tip: 'Trước danh từ "garden" cần tính từ.' },
+      { id: 'wf12', prefix: 'There is a large ', suffix: ' in front of the supermarket.', hintWord: 'crowded', answer: 'crowd', tip: 'Sau "a large" cần danh từ số ít.' },
+      { id: 'wf13', prefix: 'The football match is very ', suffix: '.', hintWord: 'excite', answer: 'exciting', tip: 'Tính chất của vật/sự việc (match) dùng đuôi -ing.' },
+      { id: 'wf14', prefix: 'English is an ', suffix: ' subject at school.', hintWord: 'importance', answer: 'important', tip: 'Trước danh từ "subject" cần tính từ.' },
+      { id: 'wf15', prefix: 'My brother and I think ', suffix: ' about this problem.', hintWord: 'different', answer: 'differently', tip: 'Bổ nghĩa cho động từ "think" cần trạng từ.' },
+      { id: 'wf16', prefix: 'The market is usually ', suffix: ' at weekends.', hintWord: 'crowd', answer: 'crowded', tip: 'Sau "is usually" cần tính từ (đông đúc).' },
+      { id: 'wf17', prefix: 'There are three ', suffix: ' between these two houses.', hintWord: 'different', answer: 'differences', tip: 'Sau "three" cần danh từ số nhiều.' },
+      { id: 'wf18', prefix: 'We can enjoy the natural ', suffix: ' of Ha Long Bay.', hintWord: 'beautiful', answer: 'beauty', tip: 'Sau tính từ "natural" cần danh từ.' },
+      { id: 'wf19', prefix: 'Phong Nha Cave is an ', suffix: ' place to visit.', hintWord: 'amaze', answer: 'amazing', tip: 'Trước danh từ "place" (chỉ nơi chốn) dùng đuôi -ing.' },
+      { id: 'wf20', prefix: 'The students are talking ', suffix: ' about their summer holiday.', hintWord: 'excite', answer: 'excitedly', tip: 'Bổ nghĩa cho động từ "talking" cần trạng từ.' },
+      { id: 'wf21', prefix: 'There is too much ', suffix: ' in the classroom.', hintWord: 'noisy', answer: 'noise', tip: 'Sau "too much" cần danh từ không đếm được.' },
+      { id: 'wf22', prefix: 'These flowers grow ', suffix: ' in the forest.', hintWord: 'nature', answer: 'naturally', tip: 'Bổ nghĩa cho động từ "grow" cần trạng từ.' },
+      { id: 'wf23', prefix: 'We should learn about the ', suffix: ' of trees.', hintWord: 'important', answer: 'importance', tip: 'Sau "the ... of" cần danh từ.' },
+      { id: 'wf24', prefix: 'My family had a ', suffix: ' holiday in Da Nang.', hintWord: 'wonder', answer: 'wonderful', tip: 'Trước danh từ "holiday" cần tính từ.' },
+      { id: 'wf25', prefix: 'The children are full of ', suffix: ' before the school trip.', hintWord: 'excite', answer: 'excitement', tip: 'Sau "full of" cần danh từ.' },
+      { id: 'wf26', prefix: 'Look! The boys ', suffix: ' football in the schoolyard.', hintWord: 'play', answer: 'are playing', tip: 'Có "Look!" → thì Hiện tại tiếp diễn (are + V-ing).' },
+      { id: 'wf27', prefix: 'My sister usually ', suffix: ' to school by bike.', hintWord: 'go', answer: 'goes', tip: 'Có "usually" → Hiện tại đơn (ngôi thứ 3 số ít thêm -es).' },
+      { id: 'wf28', prefix: 'Listen! Someone ', suffix: ' at the door.', hintWord: 'knock', answer: 'is knocking', tip: 'Có "Listen!" → Hiện tại tiếp diễn (Someone + is V-ing).' },
+      { id: 'wf29', prefix: 'Nam ', suffix: ' his homework at the moment.', hintWord: 'do', answer: 'is doing', tip: 'Có "at the moment" → Hiện tại tiếp diễn.' },
+      { id: 'wf30', prefix: 'My parents ', suffix: ' TV every evening.', hintWord: 'watch', answer: 'watch', tip: 'Có "every evening" → Hiện tại đơn (chủ ngữ số nhiều giữ nguyên).' },
+    ];
+
+    const DICT_DATA = [
+      {
+        word: 'lost',
+        pos: 'adjective',
+        uk: '/lɒst/',
+        us: '/lɑːst/',
+        def: 'unable to find your way; not knowing where you are',
+        phrases: ['get lost', 'completely lost', 'hopelessly lost'],
+        examples: [
+          'We always get lost in London.',
+          "We're completely lost.",
+          'We got lost in the woods. I was tired, hungry and hopelessly lost.'
+        ],
+        questions: [
+          { id: 'd1_1', prefix: '1. We are ', suffix: ' in this big city. Can you help us?', answer: 'completely lost', options: ['get lost', 'completely lost', 'hopelessly lost'] },
+          { id: 'd1_2', prefix: "2. I don't want to ", suffix: ' in the forest.', answer: 'get lost', options: ['get lost', 'completely lost', 'hopelessly lost'] }
+        ]
+      },
+      {
+        word: 'shopping',
+        pos: 'noun',
+        uk: '/ˈʃɒpɪŋ/',
+        us: '/ˈʃɑːpɪŋ/',
+        def: 'the activity of going to shops and buying things or ordering them online',
+        phrases: ['do the shopping', 'grocery shopping'],
+        examples: [
+          'When shall I do the shopping?',
+          'We do most of our grocery shopping at large supermarkets.'
+        ],
+        questions: [
+          { id: 'd2_1', prefix: '1. My parents often go ', suffix: ' at weekends.', answer: 'grocery shopping', options: ['do the shopping', 'grocery shopping'] },
+          { id: 'd2_2', prefix: "2. Let's ", suffix: ' this afternoon.', answer: 'do the shopping', options: ['do the shopping', 'grocery shopping'] }
+        ]
+      }
+    ];
+
+    const TRANSFORMATION_DATA = {
+      mustnt: [
+        { id: 't1_1', prompt: "Don't make noise in the library.", start: "You mustn't", answer: "You mustn't make noise in the library." },
+        { id: 't1_2', prompt: "Don't pick flowers in the park.", start: "You mustn't", answer: "You mustn't pick flowers in the park." },
+        { id: 't1_3', prompt: "Don't swim in this river.", start: "You mustn't", answer: "You mustn't swim in this river." },
+        { id: 't1_4', prompt: "Don't eat in the classroom.", start: "You mustn't", answer: "You mustn't eat in the classroom." },
+        { id: 't1_5', prompt: "Don't play football in the street.", start: "You mustn't", answer: "You mustn't play football in the street." },
+      ],
+      comparative: [
+        { id: 't2_1', prompt: 'My house is bigger than your house.', start: 'Your house is', answer: 'Your house is smaller than my house.' },
+        { id: 't2_2', prompt: 'Lan is shorter than Hoa.', start: 'Hoa is', answer: 'Hoa is taller than Lan.' },
+        { id: 't2_3', prompt: 'The city is noisier than the countryside.', start: 'The countryside is', answer: 'The countryside is quieter than the city.' },
+        { id: 't2_4', prompt: 'This book is cheaper than that book.', start: 'That book is', answer: 'That book is more expensive than this book.' },
+        { id: 't2_5', prompt: 'This exercise is easier than that exercise.', start: 'That exercise is', answer: 'That exercise is more difficult than this exercise.' },
+      ],
+      shallwe: [
+        { id: 't3_1', prompt: "Let's go to the cinema.", start: 'Shall we', answer: 'Shall we go to the cinema?' },
+        { id: 't3_2', prompt: "Let's play football after school.", start: 'Shall we', answer: 'Shall we play football after school?' },
+        { id: 't3_3', prompt: "Let's visit Ha Long Bay this summer.", start: 'Shall we', answer: 'Shall we visit Ha Long Bay this summer?' },
+        { id: 't3_4', prompt: "Let's have a picnic this weekend.", start: 'Shall we', answer: 'Shall we have a picnic this weekend?' },
+        { id: 't3_5', prompt: "Let's take some photos.", start: 'Shall we', answer: 'Shall we take some photos?' },
+      ]
+    };
+
+    const COMPARATIVE_TABLE = [
+      ['tall', 'short', 'taller – shorter'],
+      ['big', 'small', 'bigger – smaller'],
+      ['long', 'short', 'longer – shorter'],
+      ['noisy', 'quiet', 'noisier – quieter'],
+      ['fast', 'slow', 'faster – slower'],
+      ['hot', 'cold', 'hotter – colder'],
+      ['old', 'young', 'older – younger'],
+      ['cheap', 'expensive', 'cheaper – more expensive'],
+      ['easy', 'difficult', 'easier – more difficult'],
+      ['wide', 'narrow', 'wider – narrower'],
+    ];
+
+    /*************************************************************************
+     * 2. STATE & LOCALSTORAGE
+     *************************************************************************/
+    const STORAGE_KEY = 'minh_tri_eng6_state_v1';
+    let state = {
+      activeTab: 'tab1',
+      speechRate: 1,
+      showTranscript: { u2: false, u4: false },
+      answers: {},       // { questionId: userValue }
+      checked: {},       // { questionId: true/false } (correctness)
+      celebrated: {}     // { tabId: true }
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load state', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state', e);
+      }
+      updateGlobalScore();
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'fixed top-4 right-4 z-50 max-w-sm rounded-2xl px-4 py-3 shadow-xl text-sm font-semibold transition-all duration-300 fade-in ';
+      if (type === 'success') el.className += 'bg-emerald-600 text-white';
+      else if (type === 'error') el.className += 'bg-rose-600 text-white';
+      else el.className += 'bg-slate-900 text-white';
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    /*************************************************************************
+     * 3. WEB SPEECH API (Text-to-Speech)
+     *************************************************************************/
+    let speechQueue = [];
+    let isSpeakingQueue = false;
+
+    function updateVoiceUI(status, active = false) {
+      const dot = document.getElementById('voice-status-dot');
+      const txt = document.getElementById('voice-status-text');
+      const btnPause = document.getElementById('btn-voice-pause');
+      txt.textContent = status;
+      if (active) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-600 speaking-pulse';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300';
+      }
+      if (window.speechSynthesis && window.speechSynthesis.paused) {
+        btnPause.textContent = '▶️ Tiếp tục';
+      } else {
+        btnPause.textContent = '⏯️ Tạm dừng';
+      }
+    }
+
+    function setSpeechRate(rate) {
+      state.speechRate = rate;
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        if (parseFloat(btn.dataset.speed) === rate) {
+          btn.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white shadow-sm cursor-pointer';
+        } else {
+          btn.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-200 cursor-pointer';
+        }
+      });
+      saveState();
+      showToast(`Tốc độ đọc: ${rate}x`);
+    }
+
+    function pickEnglishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      return (
+        voices.find(v => v.lang === 'en-GB' && /female|google|samantha|serena/i.test(v.name)) ||
+        voices.find(v => v.lang === 'en-GB') ||
+        voices.find(v => v.lang.startsWith('en-US')) ||
+        voices.find(v => v.lang.startsWith('en')) ||
+        null
+      );
+    }
+
+    function speakText(text, label = 'Đang đọc...', pitch = 1, rateOffset = 0) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt không hỗ trợ đọc giọng nói. Hãy mở bằng Chrome/Safari!', 'error');
+        return;
+      }
+      stopSpeech();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-GB';
+      const voice = pickEnglishVoice();
+      if (voice) utter.voice = voice;
+      utter.rate = Math.max(0.5, Math.min(2, state.speechRate + rateOffset));
+      utter.pitch = pitch;
+      utter.onstart = () => updateVoiceUI(label, true);
+      utter.onend = () => updateVoiceUI('Sẵn sàng đọc', false);
+      utter.onerror = () => updateVoiceUI('Sẵn sàng đọc', false);
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakDialogue(dialogueId) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt không hỗ trợ đọc giọng nói. Hãy mở bằng Chrome/Safari!', 'error');
+        return;
+      }
+      stopSpeech();
+      const d = LISTENING_DATA.find(x => x.id === dialogueId);
+      if (!d) return;
+      speechQueue = d.lines.map(line => {
+        const sp = d.speakers[line.speaker] || { pitch: 1, rateOffset: 0 };
+        return {
+          text: line.text,
+          label: `${line.speaker}: đang nói...`,
+          pitch: sp.pitch,
+          rateOffset: sp.rateOffset
+        };
+      });
+      isSpeakingQueue = true;
+      playNextInQueue();
+    }
+
+    function playNextInQueue() {
+      if (!isSpeakingQueue || speechQueue.length === 0) {
+        isSpeakingQueue = false;
+        updateVoiceUI('Sẵn sàng đọc', false);
+        return;
+      }
+      const item = speechQueue.shift();
+      const utter = new SpeechSynthesisUtterance(item.text);
+      utter.lang = 'en-GB';
+      const voice = pickEnglishVoice();
+      if (voice) utter.voice = voice;
+      utter.rate = Math.max(0.5, Math.min(2, state.speechRate + item.rateOffset));
+      utter.pitch = item.pitch;
+      utter.onstart = () => updateVoiceUI(item.label, true);
+      utter.onend = () => {
+        if (isSpeakingQueue) setTimeout(playNextInQueue, 280);
+      };
+      utter.onerror = () => {
+        isSpeakingQueue = false;
+        updateVoiceUI('Sẵn sàng đọc', false);
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function pauseOrResumeSpeech() {
+      if (!('speechSynthesis' in window)) return;
+      if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+        window.speechSynthesis.pause();
+        updateVoiceUI('Đã tạm dừng', false);
+      } else if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        updateVoiceUI('Đang tiếp tục đọc...', true);
+      }
+    }
+
+    function stopSpeech() {
+      if (!('speechSynthesis' in window)) return;
+      isSpeakingQueue = false;
+      speechQueue = [];
+      window.speechSynthesis.cancel();
+      updateVoiceUI('Sẵn sàng đọc', false);
+    }
+
+    /*************************************************************************
+     * 4. SCORE, CONFETTI & CHIME
+     *************************************************************************/
+    function getTabQuestionIds(tabId) {
+      if (tabId === 'tab1') {
+        return LISTENING_DATA.flatMap(d => d.questions.map(q => q.id));
+      }
+      if (tabId === 'tab2') {
+        return [
+          ...PRONUNCIATION_DATA.map(q => q.id),
+          ...STRESS_DATA.map(q => q.id),
+          ...GRAMMAR_MCQ.map(q => q.id)
+        ];
+      }
+      if (tabId === 'tab3') {
+        return CLOZE_DATA.flatMap(p => p.segments.filter(s => typeof s === 'object').map(s => s.id));
+      }
+      if (tabId === 'tab4') {
+        return [
+          ...READING_EMAIL.tf.map(q => q.id),
+          ...READING_EMAIL.mcq.map(q => q.id)
+        ];
+      }
+      if (tabId === 'tab5') {
+        return WORD_FORM_DATA.map(q => q.id);
+      }
+      if (tabId === 'tab6') {
+        return DICT_DATA.flatMap(d => d.questions.map(q => q.id));
+      }
+      if (tabId === 'tab7') {
+        return [
+          ...TRANSFORMATION_DATA.mustnt.map(q => q.id),
+          ...TRANSFORMATION_DATA.comparative.map(q => q.id),
+          ...TRANSFORMATION_DATA.shallwe.map(q => q.id)
+        ];
+      }
+      return [];
+    }
+
+    function getTabScore(tabId) {
+      const ids = getTabQuestionIds(tabId);
+      const correct = ids.filter(id => state.checked[id] === true).length;
+      return { correct, total: ids.length };
+    }
+
+    function updateGlobalScore() {
+      let totalCorrect = 0;
+      let totalAll = 0;
+      TABS.forEach(t => {
+        const s = getTabScore(t.id);
+        totalCorrect += s.correct;
+        totalAll += s.total;
+      });
+      const scoreEl = document.getElementById('global-score');
+      const barEl = document.getElementById('global-progress-bar');
+      if (scoreEl) scoreEl.textContent = `${totalCorrect} / ${totalAll}`;
+      if (barEl) barEl.style.width = `${totalAll ? Math.round((totalCorrect / totalAll) * 100) : 0}%`;
+
+      // Update active tab score badges
+      renderTabsNav();
+    }
+
+    function checkSectionCelebration(tabId) {
+      const s = getTabScore(tabId);
+      if (s.total > 0 && s.correct === s.total && !state.celebrated[tabId]) {
+        state.celebrated[tabId] = true;
+        saveState();
+        playSuccessChime();
+        launchConfetti();
+        showToast(`🎉 Xuất sắc Minh Trí! Con đã đạt 100% (${s.correct}/${s.total}) ở phần này!`, 'success');
+      }
+    }
+
+    function playSuccessChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ec4899'];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 80,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * 360
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 120) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function resetSection(tabId) {
+      const ids = getTabQuestionIds(tabId);
+      ids.forEach(id => {
+        delete state.answers[id];
+        delete state.checked[id];
+      });
+      delete state.celebrated[tabId];
+      saveState();
+      renderActiveTab();
+      showToast('Đã làm mới phần này!');
+    }
+
+    function resetAllProgress() {
+      state.answers = {};
+      state.checked = {};
+      state.celebrated = {};
+      saveState();
+      renderActiveTab();
+      showToast('Đã làm lại toàn bộ bài ôn tập!');
+    }
+
+    function normalizeAnswer(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .replace(/\s+/g, ' ')
+        .replace(/[.?!]+$/g, '')
+        .trim();
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    /*************************************************************************
+     * 5. RENDERING HELPERS
+     *************************************************************************/
+    function sectionHeader(tabId, title, subtitle) {
+      const s = getTabScore(tabId);
+      const pct = s.total ? Math.round((s.correct / s.total) * 100) : 0;
+      return `
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-indigo-950">${title}</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${subtitle}</p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <div class="px-3 py-1.5 rounded-xl ${pct === 100 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-indigo-50 text-indigo-700 border-indigo-100'} border text-xs font-extrabold">
+              ${s.correct} / ${s.total} (${pct}%)
+            </div>
+            <button onclick="resetSection('${tabId}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+              🔄 Làm lại
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTabsNav() {
+      const nav = document.getElementById('tabs-nav');
+      nav.innerHTML = TABS.map(t => {
+        const active = state.activeTab === t.id;
+        const s = getTabScore(t.id);
+        const done = s.total > 0 && s.correct === s.total;
+        return `
+          <button onclick="switchTab('${t.id}')" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+            active
+              ? 'bg-indigo-600 text-white shadow-md'
+              : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
+          }">
+            <span>${t.short}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] ${
+              active
+                ? 'bg-white/25 text-white'
+                : done
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-white text-slate-500'
+            }">${done ? '✓' : `${s.correct}/${s.total}`}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      stopSpeech();
+      saveState();
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActiveTab() {
+      const container = document.getElementById('tab-content');
+      container.classList.remove('fade-in');
+      void container.offsetWidth;
+      container.classList.add('fade-in');
+
+      switch (state.activeTab) {
+        case 'tab1': container.innerHTML = renderTab1(); break;
+        case 'tab2': container.innerHTML = renderTab2(); break;
+        case 'tab3': container.innerHTML = renderTab3(); break;
+        case 'tab4': container.innerHTML = renderTab4(); break;
+        case 'tab5': container.innerHTML = renderTab5(); break;
+        case 'tab6': container.innerHTML = renderTab6(); break;
+        case 'tab7': container.innerHTML = renderTab7(); break;
+      }
+    }
+
+    /*************************************************************************
+     * TAB 1: LISTENING
+     *************************************************************************/
+    function renderTab1() {
+      let html = sectionHeader(
+        'tab1',
+        'I. Listening – Nghe hội thoại & Chọn đáp án',
+        'Bấm "🔊 Nghe hội thoại" để nghe 2 nhân vật đọc, sau đó chọn đáp án A, B, C hoặc D.'
+      );
+
+      LISTENING_DATA.forEach(d => {
+        const showT = !!state.showTranscript[d.id];
+        html += `
+          <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+              <h3 class="text-base sm:text-lg font-extrabold text-indigo-900">🎧 ${d.title}</h3>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="speakDialogue('${d.id}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                  🔊 Nghe hội thoại
+                </button>
+                <button onclick="toggleTranscript('${d.id}')" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold border border-indigo-200 transition cursor-pointer">
+                  ${showT ? '🙈 Ẩn lời thoại' : '👁️ Hiện lời thoại'}
+                </button>
+              </div>
+            </div>
+
+            ${showT ? `
+              <div class="mt-4 bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-sm">
+                ${d.lines.map(l => `
+                  <div class="flex items-start gap-2">
+                    <span class="font-extrabold shrink-0 ${l.speaker === 'Mi' || l.speaker === 'Vy' ? 'text-pink-600' : 'text-blue-600'}">${l.speaker}:</span>
+                    <span class="text-slate-700">${l.text}</span>
+                    <button onclick="speakText('${escapeHtmlAttr(l.text)}', '${l.speaker}', ${d.speakers[l.speaker].pitch}, ${d.speakers[l.speaker].rateOffset})" class="ml-auto text-indigo-500 hover:text-indigo-700 text-xs shrink-0 cursor-pointer" title="Nghe câu này">🔊</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="mt-4 text-xs text-slate-500 italic bg-indigo-50/50 rounded-xl px-4 py-3 border border-dashed border-indigo-200">
+                💡 Lời thoại đang được ẩn để con luyện nghe trước. Bấm "Hiện lời thoại" nếu cần xem lại chữ nhé!
+              </div>
+            `}
+
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${d.questions.map(q => renderMcqCard(q, 'tab1')).join('')}
+            </div>
+          </div>
+        `;
+      });
+      return html;
+    }
+
+    function toggleTranscript(dialogueId) {
+      state.showTranscript[dialogueId] = !state.showTranscript[dialogueId];
+      saveState();
+      renderActiveTab();
+    }
+
+    function renderMcqCard(q, tabId) {
+      const picked = state.answers[q.id];
+      const hasPicked = picked !== undefined;
+      const isCorrect = state.checked[q.id] === true;
+      const letters = ['A', 'B', 'C', 'D'];
+      return `
+        <div class="rounded-2xl border p-4 transition ${
+          !hasPicked ? 'bg-white border-slate-200' : isCorrect ? 'bg-emerald-50/60 border-emerald-300' : 'bg-rose-50/60 border-rose-300'
+        }">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <p class="text-sm font-bold text-slate-800">${q.q}</p>
+            <button onclick="speakText('${escapeHtmlAttr(q.q)}', 'Đọc câu hỏi')" class="shrink-0 w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs flex items-center justify-center cursor-pointer" title="Nghe câu hỏi">🔊</button>
+          </div>
+          <div class="space-y-2">
+            ${q.options.map((opt, idx) => {
+              let cls = 'bg-slate-50 hover:bg-indigo-50 border-slate-200 text-slate-700';
+              if (hasPicked) {
+                if (idx === q.answer) cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-bold';
+                else if (idx === picked && idx !== q.answer) cls = 'bg-rose-100 border-rose-500 text-rose-900 font-bold';
+                else cls = 'bg-slate-50 border-slate-200 text-slate-400';
+              }
+              return `
+                <button onclick="answerMcq('${q.id}', ${idx}, ${q.answer}, '${tabId}')" class="w-full text-left px-3 py-2 rounded-xl border text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer ${cls}">
+                  <span class="w-6 h-6 rounded-lg bg-white/80 border border-current/20 flex items-center justify-center text-xs font-extrabold shrink-0">${letters[idx]}</span>
+                  <span>${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${hasPicked ? `
+            <div class="mt-3 text-xs font-medium ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+              ${isCorrect ? '✅ Chính xác!' : `❌ Chưa đúng. Đáp án đúng là <strong>${letters[q.answer]}</strong>.`}
+              ${q.explain ? `<span class="block text-slate-600 mt-1">💡 ${q.explain}</span>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function answerMcq(qId, chosenIdx, correctIdx, tabId) {
+      state.answers[qId] = chosenIdx;
+      state.checked[qId] = (chosenIdx === correctIdx);
+      saveState();
+      renderActiveTab();
+      checkSectionCelebration(tabId);
+    }
+
+    /*************************************************************************
+     * TAB 2: PRONUNCIATION, STRESS, VOCAB & GRAMMAR
+     *************************************************************************/
+    function renderTab2() {
+      let html = sectionHeader(
+        'tab2',
+        'II. Pronunciation, Word Stress, Vocabulary & Grammar',
+        'Bấm nút loa 🔊 bên cạnh mỗi từ để nghe cách phát âm & trọng âm chuẩn.'
+      );
+
+      // 1. Pronunciation
+      html += `
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 mb-5">
+          <h3 class="text-base font-extrabold text-indigo-900 mb-3">1. Pronunciation – Chọn từ có phần gạch chân phát âm khác</h3>
+          <div class="space-y-3">
+            ${PRONUNCIATION_DATA.map(q => renderSoundCard(q, 'tab2')).join('')}
+          </div>
+        </div>
+      `;
+
+      // 2. Stress
+      html += `
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 mb-5">
+          <h3 class="text-base font-extrabold text-indigo-900 mb-3">2. Word Stress – Chọn từ có trọng âm khác</h3>
+          <div class="space-y-3">
+            ${STRESS_DATA.map(q => renderSoundCard(q, 'tab2')).join('')}
+          </div>
+        </div>
+      `;
+
+      // 3-18. Grammar MCQ
+      html += `
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6">
+          <h3 class="text-base font-extrabold text-indigo-900 mb-4">3–18. Vocabulary & Grammar (Choose A, B, C or D)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${GRAMMAR_MCQ.map(q => renderMcqCard(q, 'tab2')).join('')}
+          </div>
+        </div>
+      `;
+      return html;
+    }
+
+    function renderSoundCard(q, tabId) {
+      const picked = state.answers[q.id];
+      const hasPicked = picked !== undefined;
+      const isCorrect = state.checked[q.id] === true;
+      const letters = ['A', 'B', 'C', 'D'];
+      return `
+        <div class="rounded-2xl border p-3.5 ${!hasPicked ? 'bg-slate-50/50 border-slate-200' : isCorrect ? 'bg-emerald-50/60 border-emerald-300' : 'bg-rose-50/60 border-rose-300'}">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="font-extrabold text-indigo-700 text-sm w-6 shrink-0">${q.label}</span>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 flex-1">
+              ${q.words.map((w, idx) => {
+                let cls = 'bg-white border-slate-200 text-slate-800 hover:bg-indigo-50';
+                if (hasPicked) {
+                  if (idx === q.answer) cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-bold';
+                  else if (idx === picked && idx !== q.answer) cls = 'bg-rose-100 border-rose-500 text-rose-900 font-bold';
+                  else cls = 'bg-white/60 border-slate-200 text-slate-400';
+                }
+                return `
+                  <div class="flex items-center rounded-xl border overflow-hidden ${cls}">
+                    <button onclick="answerMcq('${q.id}', ${idx}, ${q.answer}, '${tabId}')" class="flex-1 text-left px-2.5 py-2 text-xs sm:text-sm cursor-pointer">
+                      <span class="font-extrabold mr-1">${letters[idx]}.</span>${w.display}
+                      ${hasPicked ? `<span class="block text-[10px] opacity-80">${w.ipa}</span>` : ''}
+                    </button>
+                    <button onclick="speakText('${escapeHtmlAttr(w.text)}', 'Phát âm: ${escapeHtmlAttr(w.text)}')" class="px-2 py-2 text-indigo-500 hover:bg-indigo-100/70 text-xs cursor-pointer" title="Nghe từ ${w.text}">🔊</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          ${hasPicked ? `
+            <div class="mt-2 sm:pl-8 text-xs font-medium ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+              ${isCorrect ? '✅ Chính xác!' : `❌ Đáp án đúng là <strong>${letters[q.answer]}</strong>.`} ${q.explain}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * TAB 3: CLOZE READING
+     *************************************************************************/
+    function renderTab3() {
+      let html = sectionHeader(
+        'tab3',
+        'III. Cloze Reading – Điền từ vào đoạn văn',
+        'Chọn từ đúng trực tiếp ngay trong từng chỗ trống và bấm nghe đoạn văn hoàn chỉnh.'
+      );
+
+      CLOZE_DATA.forEach(p => {
+        const inlineHtml = p.segments.map(seg => {
+          if (typeof seg === 'string') return seg;
+          const picked = state.answers[seg.id];
+          const hasPicked = picked !== undefined;
+          const isCorrect = state.checked[seg.id] === true;
+          const cls = !hasPicked
+            ? 'border-indigo-300 bg-indigo-50 text-indigo-900'
+            : isCorrect
+              ? 'border-emerald-500 bg-emerald-100 text-emerald-900 font-bold'
+              : 'border-rose-500 bg-rose-100 text-rose-900 font-bold';
+          return `
+            <span class="inline-flex items-center gap-1 mx-0.5 my-0.5">
+              <span class="text-[10px] font-extrabold text-indigo-600">(${seg.num})</span>
+              <select onchange="answerCloze('${seg.id}', this.value, ${seg.answer})" class="rounded-lg border px-2 py-1 text-xs sm:text-sm outline-none cursor-pointer ${cls}">
+                <option value="">-- chọn --</option>
+                ${seg.options.map((opt, idx) => `<option value="${idx}" ${String(picked) === String(idx) ? 'selected' : ''}>${['A', 'B', 'C', 'D'][idx]}. ${opt}</option>`).join('')}
+              </select>
+              ${hasPicked && !isCorrect ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">ĐA: ${seg.options[seg.answer]}</span>` : ''}
+            </span>
+          `;
+        }).join('');
+
+        html += `
+          <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 mb-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
+              <h3 class="text-base font-extrabold text-indigo-900">${p.title}</h3>
+              <button onclick="speakText('${escapeHtmlAttr(p.fullText)}', 'Đang đọc đoạn văn')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0">
+                🔊 Nghe đoạn văn
+              </button>
+            </div>
+            <div class="text-sm sm:text-base leading-8 text-slate-700">
+              ${inlineHtml}
+            </div>
+          </div>
+        `;
+      });
+      return html;
+    }
+
+    function answerCloze(segId, val, correctIdx) {
+      if (val === '') {
+        delete state.answers[segId];
+        delete state.checked[segId];
+      } else {
+        const idx = parseInt(val, 10);
+        state.answers[segId] = idx;
+        state.checked[segId] = (idx === correctIdx);
+      }
+      saveState();
+      renderActiveTab();
+      checkSectionCelebration('tab3');
+    }
+
+    /*************************************************************************
+     * TAB 4: READING COMPREHENSION
+     *************************************************************************/
+    function renderTab4() {
+      let html = sectionHeader(
+        'tab4',
+        'IV. Reading Comprehension – Đọc hiểu Email',
+        'Đọc hoặc bấm nghe bức thư của Mai gửi bố mẹ, rồi làm bài True/False và trắc nghiệm.'
+      );
+
+      html += `
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 mb-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100 mb-4">
+            <div class="text-sm">
+              <div class="font-bold text-slate-500">To: <span class="text-slate-800">${READING_EMAIL.to}</span></div>
+              <div class="font-bold text-indigo-700">Subject: ${READING_EMAIL.subject}</div>
+            </div>
+            <button onclick="speakText('${escapeHtmlAttr(READING_EMAIL.body)}', 'Đang đọc Email của Mai')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0">
+              🔊 Nghe đọc Email
+            </button>
+          </div>
+          <p class="text-sm sm:text-base leading-relaxed text-slate-700 bg-indigo-50/40 rounded-xl p-4 border border-indigo-100">
+            ${READING_EMAIL.body}
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 mb-5">
+          <h3 class="text-base font-extrabold text-indigo-900 mb-3">A. True (T) or False (F)</h3>
+          <div class="space-y-3">
+            ${READING_EMAIL.tf.map(q => {
+              const picked = state.answers[q.id];
+              const hasPicked = picked !== undefined;
+              const isCorrect = state.checked[q.id] === true;
+              return `
+                <div class="rounded-2xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${!hasPicked ? 'bg-slate-50/50 border-slate-200' : isCorrect ? 'bg-emerald-50/60 border-emerald-300' : 'bg-rose-50/60 border-rose-300'}">
+                  <div class="text-sm">
+                    <p class="font-bold text-slate-800">${q.q}</p>
+                    ${hasPicked ? `<p class="text-xs mt-1 ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">${isCorrect ? '✅ Chính xác!' : `❌ Chưa đúng (Đáp án: ${q.answer ? 'True' : 'False'}).`} ${q.explain}</p>` : ''}
+                  </div>
+                  <div class="flex gap-2 shrink-0">
+                    <button onclick="answerTF('${q.id}', true, ${q.answer})" class="px-4 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition ${picked === true ? (q.answer === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50'}">True</button>
+                    <button onclick="answerTF('${q.id}', false, ${q.answer})" class="px-4 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition ${picked === false ? (q.answer === false ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50'}">False</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6">
+          <h3 class="text-base font-extrabold text-indigo-900 mb-3">B. Choose the best answer (A, B, C or D)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${READING_EMAIL.mcq.map(q => renderMcqCard(q, 'tab4')).join('')}
+          </div>
+        </div>
+      `;
+      return html;
+    }
+
+    function answerTF(qId, val, correctVal) {
+      state.answers[qId] = val;
+      state.checked[qId] = (val === correctVal);
+      saveState();
+      renderActiveTab();
+      checkSectionCelebration('tab4');
+    }
+
+    /*************************************************************************
+     * TAB 5: WORD FORM & VERB TENSES
+     *************************************************************************/
+    function renderTab5() {
+      let html = sectionHeader(
+        'tab5',
+        'V. Word Form & Verb Tenses (30 câu)',
+        'Nhập dạng đúng của từ trong ngoặc rồi bấm "Kiểm tra". Có thể bấm 🔊 để nghe câu hoàn chỉnh!'
+      );
+
+      html += `<div class="grid grid-cols-1 gap-3">`;
+      WORD_FORM_DATA.forEach((item, idx) => {
+        const val = state.answers[item.id] || '';
+        const status = state.checked[item.id];
+        const fullSentence = `${item.prefix}${item.answer}${item.suffix}`;
+        html += `
+          <div class="bg-white rounded-2xl border p-4 shadow-sm ${status === true ? 'border-emerald-300 bg-emerald-50/40' : status === false ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'}">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="text-sm leading-relaxed flex-1">
+                <span class="font-extrabold text-indigo-700 mr-1">${idx + 1}.</span>
+                <span>${item.prefix}</span>
+                <input id="input_${item.id}" type="text" value="${escapeHtmlAttr(val)}" onkeydown="if(event.key==='Enter') checkWordForm('${item.id}')" placeholder="..." class="inline-block w-36 sm:w-40 mx-1 px-2.5 py-1 rounded-lg border text-sm font-bold outline-none focus:ring-2 focus:ring-indigo-400 ${status === true ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : status === false ? 'border-rose-500 bg-rose-50 text-rose-900' : 'border-indigo-200 bg-indigo-50/40 text-indigo-900'}" />
+                <span>${item.suffix}</span>
+                <span class="ml-1 font-extrabold text-slate-600">(${item.hintWord})</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="checkWordForm('${item.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Kiểm tra</button>
+                <button onclick="showHintToast('${escapeHtmlAttr(item.tip)}')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer" title="Gợi ý">💡</button>
+                <button onclick="speakText('${escapeHtmlAttr(fullSentence)}', 'Câu ${idx + 1}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer" title="Nghe câu hoàn chỉnh">🔊</button>
+              </div>
+            </div>
+            ${status !== undefined ? `
+              <div class="mt-2 text-xs font-semibold ${status ? 'text-emerald-700' : 'text-rose-700'}">
+                ${status ? `✅ Chính xác! (${item.answer})` : `❌ Chưa đúng. Đáp án đúng là: <strong class="underline">${item.answer}</strong>`}
+                <span class="text-slate-500 font-normal ml-1">• ${item.tip}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function showHintToast(tip) {
+      showToast(`💡 Gợi ý: ${tip}`);
+    }
+
+    function checkWordForm(id) {
+      const item = WORD_FORM_DATA.find(x => x.id === id);
+      const input = document.getElementById(`input_${id}`);
+      if (!item || !input) return;
+      const val = input.value.trim();
+      state.answers[id] = val;
+      state.checked[id] = normalizeAnswer(val) === normalizeAnswer(item.answer);
+      saveState();
+      renderActiveTab();
+      checkSectionCelebration('tab5');
+    }
+
+    /*************************************************************************
+     * TAB 6: DICTIONARY SKILLS
+     *************************************************************************/
+    function renderTab6() {
+      let html = sectionHeader(
+        'tab6',
+        'VI. Dictionary Skills – Kỹ năng tra từ điển',
+        'Đọc bảng từ điển, bấm loa nghe ví dụ và chọn cụm từ in đậm thích hợp điền vào chỗ trống.'
+      );
+
+      html += `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">`;
+      DICT_DATA.forEach(d => {
+        html += `
+          <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-5">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <div class="flex items-baseline gap-2">
+                  <h3 class="text-xl font-extrabold text-indigo-900">${d.word}</h3>
+                  <span class="text-xs italic font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">${d.pos}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1">UK <span class="font-mono">${d.uk}</span> • US <span class="font-mono">${d.us}</span></div>
+              </div>
+              <button onclick="speakText('${d.word}', 'Từ: ${d.word}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">🔊 Nghe từ</button>
+            </div>
+            <p class="text-sm text-slate-700 mb-3">${d.def}</p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 mb-4 space-y-1.5">
+              ${d.examples.map(ex => `
+                <div class="flex items-start justify-between gap-2 text-xs sm:text-sm text-slate-700">
+                  <span>• ${ex}</span>
+                  <button onclick="speakText('${escapeHtmlAttr(ex)}', 'Ví dụ')" class="text-indigo-500 hover:text-indigo-700 shrink-0 cursor-pointer">🔊</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="space-y-3">
+              ${d.questions.map(q => {
+                const picked = state.answers[q.id] || '';
+                const status = state.checked[q.id];
+                return `
+                  <div class="rounded-xl border p-3 ${status === true ? 'bg-emerald-50 border-emerald-300' : status === false ? 'bg-rose-50 border-rose-300' : 'bg-white border-slate-200'}">
+                    <div class="text-sm leading-7">
+                      <span>${q.prefix}</span>
+                      <select onchange="answerDict('${q.id}', this.value, '${escapeHtmlAttr(q.answer)}')" class="mx-1 rounded-lg border px-2 py-1 text-xs font-bold outline-none cursor-pointer ${status === true ? 'border-emerald-500 bg-emerald-100 text-emerald-900' : status === false ? 'border-rose-500 bg-rose-100 text-rose-900' : 'border-indigo-300 bg-indigo-50 text-indigo-900'}">
+                        <option value="">-- chọn cụm từ --</option>
+                        ${q.options.map(opt => `<option value="${opt}" ${picked === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                      </select>
+                      <span>${q.suffix}</span>
+                    </div>
+                    ${status !== undefined ? `
+                      <div class="mt-1.5 text-xs font-semibold ${status ? 'text-emerald-700' : 'text-rose-700'}">
+                        ${status ? '✅ Chính xác!' : `❌ Đáp án đúng: <strong>${q.answer}</strong>`}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    function answerDict(id, val, correctAns) {
+      if (!val) {
+        delete state.answers[id];
+        delete state.checked[id];
+      } else {
+        state.answers[id] = val;
+        state.checked[id] = normalizeAnswer(val) === normalizeAnswer(correctAns);
+      }
+      saveState();
+      renderActiveTab();
+      checkSectionCelebration('tab6');
+    }
+
+    /*************************************************************************
+     * TAB 7: SENTENCE TRANSFORMATION
+     *************************************************************************/
+    function renderTab7() {
+      let html = sectionHeader(
+        'tab7',
+        'VII. Sentence Transformation – Viết lại câu',
+        'Xem tóm tắt lý thuyết ngắn gọn rồi tự gõ câu viết lại sao cho nghĩa không đổi.'
+      );
+
+      // 1. Don't + V -> You mustn't + V
+      html += `
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 mb-5">
+          <h3 class="text-base font-extrabold text-indigo-900 mb-2">1. Don't + V ... → You mustn't + V ...</h3>
+          <div class="bg-indigo-50/70 rounded-xl p-3 border border-indigo-100 text-xs sm:text-sm text-indigo-950 mb-4">
+            <strong>Lý thuyết:</strong> Dùng để diễn tả sự cấm đoán, không được phép làm việc gì đó.<br/>
+            <strong>Ví dụ:</strong> Don't run in the classroom. → <em>You mustn't run in the classroom.</em>
+          </div>
+          <div class="space-y-3">
+            ${TRANSFORMATION_DATA.mustnt.map((q, i) => renderTransformCard(q, i + 1)).join('')}
+          </div>
+        </div>
+      `;
+
+      // 2. Comparative adjectives
+      html += `
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6 mb-5">
+          <h3 class="text-base font-extrabold text-indigo-900 mb-2">2. Comparative adjectives – So sánh hơn của tính từ</h3>
+          <div class="bg-indigo-50/70 rounded-xl p-3 border border-indigo-100 text-xs sm:text-sm text-indigo-950 mb-3">
+            <strong>Cấu trúc:</strong> Đổi vị trí A và B, sau đó dùng dạng so sánh hơn của <strong>tính từ trái nghĩa</strong>.<br/>
+            <strong>Ví dụ:</strong> Nam is taller than Minh. → <em>Minh is shorter than Nam.</em>
+          </div>
+          <div class="overflow-x-auto mb-4">
+            <table class="w-full text-xs sm:text-sm border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-indigo-600 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left">Tính từ</th>
+                  <th class="px-3 py-2 text-left">Trái nghĩa</th>
+                  <th class="px-3 py-2 text-left">So sánh hơn</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                ${COMPARATIVE_TABLE.map(row => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="px-3 py-1.5 font-semibold text-slate-800">${row[0]}</td>
+                    <td class="px-3 py-1.5 font-semibold text-indigo-700">${row[1]}</td>
+                    <td class="px-3 py-1.5 text-slate-600">${row[2]}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="space-y-3">
+            ${TRANSFORMATION_DATA.comparative.map((q, i) => renderTransformCard(q, i + 1)).join('')}
+          </div>
+        </div>
+      `;
+
+      // 3. Let's + V -> Shall we + V ...?
+      html += `
+        <div class="bg-white rounded-2xl border border-indigo-100 shadow-sm p-4 sm:p-6">
+          <h3 class="text-base font-extrabold text-indigo-900 mb-2">3. Let's + V ... → Shall we + V ...?</h3>
+          <div class="bg-indigo-50/70 rounded-xl p-3 border border-indigo-100 text-xs sm:text-sm text-indigo-950 mb-4">
+            <strong>Lý thuyết:</strong> Dùng để đưa ra lời đề nghị hoặc gợi ý cùng làm việc gì đó.<br/>
+            <strong>Ví dụ:</strong> Let's play badminton. → <em>Shall we play badminton?</em>
+          </div>
+          <div class="space-y-3">
+            ${TRANSFORMATION_DATA.shallwe.map((q, i) => renderTransformCard(q, i + 1)).join('')}
+          </div>
+        </div>
+      `;
+      return html;
+    }
+
+    function renderTransformCard(q, num) {
+      const val = state.answers[q.id] || '';
+      const status = state.checked[q.id];
+      return `
+        <div class="rounded-2xl border p-3.5 ${status === true ? 'bg-emerald-50/50 border-emerald-300' : status === false ? 'bg-rose-50/50 border-rose-300' : 'bg-slate-50/50 border-slate-200'}">
+          <div class="text-sm font-bold text-slate-800 mb-2">${num}. ${q.prompt}</div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="input_${q.id}" type="text" value="${escapeHtmlAttr(val)}" onkeydown="if(event.key==='Enter') checkTransform('${q.id}', '${escapeHtmlAttr(q.answer)}')" placeholder="→ ${q.start} ..." class="flex-1 px-3 py-2 rounded-xl border text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-400 bg-white ${status === true ? 'border-emerald-500' : status === false ? 'border-rose-500' : 'border-slate-300'}" />
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="checkTransform('${q.id}', '${escapeHtmlAttr(q.answer)}')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Kiểm tra</button>
+              <button onclick="fillTransformSample('${q.id}', '${escapeHtmlAttr(q.answer)}')" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer">Đáp án mẫu</button>
+              <button onclick="speakText('${escapeHtmlAttr(q.answer)}', 'Câu mẫu')" class="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer" title="Nghe câu đúng">🔊</button>
+            </div>
+          </div>
+          ${status !== undefined ? `
+            <div class="mt-2 text-xs font-semibold ${status ? 'text-emerald-700' : 'text-rose-700'}">
+              ${status ? '✅ Chính xác!' : `❌ Chưa khớp. Đáp án mẫu: <strong>${q.answer}</strong>`}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function checkTransform(id, correctAns) {
+      const input = document.getElementById(`input_${id}`);
+      if (!input) return;
+      const val = input.value.trim();
+      state.answers[id] = val;
+      state.checked[id] = normalizeAnswer(val) === normalizeAnswer(correctAns);
+      saveState();
+      renderActiveTab();
+      checkSectionCelebration('tab7');
+    }
+
+    function fillTransformSample(id, sampleAns) {
+      showToast(`Đáp án mẫu: ${sampleAns}`);
+      speakText(sampleAns, 'Đáp án mẫu');
+    }
+
+    /*************************************************************************
+     * 6. INIT
+     *************************************************************************/
+    window.onload = function () {
+      loadState();
+      setSpeechRate(state.speechRate || 1);
+      renderTabsNav();
+      renderActiveTab();
+      updateGlobalScore();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => pickEnglishVoice();
+      }
+    };
+  </script>
+</body>
+</html>
+```
